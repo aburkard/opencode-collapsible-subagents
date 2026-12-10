@@ -8,8 +8,10 @@ export const sidebarCss = `
 .cs-toggle:focus-visible { outline: 1px solid var(--v2-blue-600, #3b82f6); outline-offset: 1px; }
 .cs-toggle[data-cs-running="true"] { color: var(--v2-blue-600, #3b82f6); background: rgba(59,130,246,.16); }
 .cs-toggle[data-cs-running="true"]:hover { background: rgba(59,130,246,.24); }
-:is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle { background: rgba(255,255,255,.18); }
-:is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle:hover { background: rgba(255,255,255,.28); }
+:is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+:is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
+:is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle[data-cs-running="true"] { color: var(--v2-blue-600, #3b82f6); background: rgba(59,130,246,.18); }
+:root[data-retro-skin] :is([data-titlebar-tab][data-active="true"], [data-titlebar-tab-slot][data-active="true"] [data-titlebar-tab]) > .cs-toggle[data-cs-running="true"] { color: inherit; background: rgba(255,255,255,.22); }
 .cs-toggle svg { flex: none; opacity: .85; }
 .cs-toggle-count { line-height: 1; }
 `;
