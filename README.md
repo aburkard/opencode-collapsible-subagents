@@ -6,7 +6,7 @@ Adds collapse/expand caret pills to parent sessions in [OpenCode Desktop](https:
 
 OpenCode's **Customize** sidebar can already show subagents under their parent session, but it renders all of them expanded all the time. If you have a few active chats spawning subagents, the sidebar fills up fast.
 
-This plugin leaves OpenCode's native sidebar rows alone and puts a small `▸ N` / `▾ N` pill on any open tab or recent session that has subagents under it. Sessions start folded to one line, expand when you click the pill (or when you click into one of their subagents), turn blue while a hidden subagent is still running, and remember what you left open across reloads.
+This plugin leaves OpenCode's native sidebar rows alone and puts a small `▸ N` / `▾ N` pill on any open tab or recent session that has subagents under it. Sessions start folded to one line, expand when you click the pill (or when you click into one of their subagents), turn blue while a hidden subagent is still running, and remember what you left open across reloads. It also hides the stray running spinner OpenCode sometimes leaves on finished subagents while their parent or a sibling is still active.
 
 ![Light mode sidebar showing an auto-expanded active subagent, a blue pill for running background subagents, and hover close alignment](assets/light-mode.png)
 

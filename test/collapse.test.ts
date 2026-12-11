@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   collectSidebarGroups,
+  displayLabel,
   isGroupExpanded,
+  parseChildDepth,
+  parseTabKey,
+  resolveChildBusyStates,
   toggleGroupState,
+  type SessionInfo,
+  type SessionStatusReader,
 } from "../src/gui/collapse.js";
 
 /** Minimal DOM node double matching OpenCode's Customize sidebar structure for collectSidebarGroups. */
@@ -240,5 +246,72 @@ describe("collapsible subagents", () => {
       hasActiveChild: false,
     });
     expect(groups[1]!.children).toEqual([recentChild]);
+  });
+
+  it("parses tab keys, display labels, and child depths cleanly", () => {
+    expect(parseTabKey("sidecar\n/server/c2lkZWNhcg/session/ses_abc123")).toEqual({
+      serverId: "sidecar",
+      sessionId: "ses_abc123",
+    });
+    expect(parseTabKey("draft:123")).toBeUndefined();
+
+    expect(displayLabel({ title: "Child session - 2026-12-10T01:02:03.456Z", parentID: "p" })).toBe("Child session");
+    expect(displayLabel({ title: undefined, parentID: "p" })).toBe("Child session");
+    expect(displayLabel({ title: "Draw Goldie SVGs", parentID: "p" })).toBe("Draw Goldie SVGs");
+
+    const d1 = new FakeEl("BUTTON", {}, { paddingInlineStart: "calc(2rem + 14px)" });
+    const d2 = new FakeEl("BUTTON", {}, { paddingInlineStart: "calc(2rem + 28px)" });
+    expect(parseChildDepth(d1 as unknown as HTMLElement)).toBe(1);
+    expect(parseChildDepth(d2 as unknown as HTMLElement)).toBe(2);
+  });
+
+  it("resolves per-subagent busy state without leaking running state from parent or siblings", () => {
+    const mk = (o: { id: string; parentID?: string; title?: string; updated: number; archived?: number }) =>
+      ({
+        id: o.id,
+        parentID: o.parentID,
+        title: o.title,
+        time: { created: o.updated, updated: o.updated, archived: o.archived },
+      }) as unknown as SessionInfo;
+
+    const infos = [
+      mk({ id: "root", title: "AI trace pet", updated: 500 }),
+      mk({ id: "sub-running", parentID: "root", title: "Draw Goldie", updated: 600 }),
+      mk({ id: "sub-done", parentID: "root", title: "Draw Sunset", updated: 550 }),
+      mk({ id: "sub-with-live-gc", parentID: "root", title: "Orchestrator", updated: 520 }),
+      mk({ id: "grandchild", parentID: "sub-with-live-gc", title: "Nested worker", updated: 525 }),
+    ];
+
+    const makeReader = (runningIds: string[]): SessionStatusReader => ({
+      list: () => infos,
+      status: (id) => (runningIds.includes(id) ? "running" : "idle"),
+      pending: { list: () => [] },
+    });
+
+    // Sibling `sub-running` is running while `sub-done` finished -> only `sub-running` is busy.
+    expect(
+      resolveChildBusyStates(makeReader(["sub-running"]), "root", [
+        { label: "Draw Goldie", depth: 1 },
+        { label: "Draw Sunset", depth: 1 },
+      ]),
+    ).toEqual([true, false]);
+
+    // Only root is running while both children finished -> neither child is busy.
+    expect(
+      resolveChildBusyStates(makeReader(["root"]), "root", [
+        { label: "Draw Goldie", depth: 1 },
+        { label: "Draw Sunset", depth: 1 },
+      ]),
+    ).toEqual([false, false]);
+
+    // Grandchild running marks its own parent (`sub-with-live-gc`) busy, NOT its unrelated sibling `sub-done`.
+    expect(
+      resolveChildBusyStates(makeReader(["grandchild"]), "root", [
+        { label: "Draw Goldie", depth: 1 },
+        { label: "Draw Sunset", depth: 1 },
+        { label: "Orchestrator", depth: 1 },
+        { label: "Nested worker", depth: 2 },
+      ]),
+    ).toEqual([false, false, true, true]);
   });
 });

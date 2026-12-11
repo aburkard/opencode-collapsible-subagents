@@ -1,5 +1,6 @@
 export const sidebarCss = `
 [data-cs-sub-hidden="true"] { display: none !important; }
+[data-cs-stale-spinner="true"] [data-component="activity-ring"] { display: none !important; }
 .cs-toggle { all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px 0 3px; border-radius: 999px; font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; cursor: pointer; color: var(--v2-text-text-faint, rgba(127,127,127,.85)); background: var(--v2-background-bg-muted, rgba(127,127,127,.14)); transition: background .1s ease, color .1s ease; }
 .cs-toggle[data-cs-toggle="tab"] { margin-inline-end: 22px; }
 .cs-toggle[data-cs-toggle="tab"][data-cs-has-label="true"] { margin-inline-end: 2px; }
